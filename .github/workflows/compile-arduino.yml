@@ -1,0 +1,64 @@
+name: Multi-Architecture Firmware CI
+
+on:
+  push:
+    branches: [ main11, master11 ]
+  pull_request:
+    branches: [ main11, master11 ]
+
+jobs:
+  build-matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Arduino Uno (AVR)
+            fqbn: arduino:avr:uno
+            platform: arduino:avr
+            url: ""
+            libs: "Servo"
+          - name: Raspberry Pi Pico (RP2040)
+            fqbn: rp2040:rp2040:rpipico
+            platform: rp2040:rp2040
+            url: https://github.com
+            libs: ""
+          - name: ESP32 (Xtensa)
+            fqbn: esp32:esp32:esp32
+            platform: esp32:esp32
+            url: https://github.io
+            libs: ""
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install Core & Libraries
+        run: |
+          if [ -n "${{ matrix.url }}" ]; then
+            arduino-cli config init
+            arduino-cli config add board_manager.additional_urls "${{ matrix.url }}"
+          fi
+          arduino-cli core update-index
+          arduino-cli core install "${{ matrix.platform }}"
+          if [ -n "${{ matrix.libs }}" ]; then
+            arduino-cli lib install "${{ matrix.libs }}"
+          fi
+
+      - name: Compile Sketch (${{ matrix.name }})
+        run: |
+          mkdir -p build_output
+          arduino-cli compile \
+            --fqbn "${{ matrix.fqbn }}" \
+            --warnings all \
+            --output-dir build_output \
+            RobotFirmware
+
+      - name: Upload Compiled Firmware Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.platform }}
+          path: build_output/*
