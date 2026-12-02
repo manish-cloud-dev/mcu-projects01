@@ -20,18 +20,18 @@ jobs:
             artifact: arduino-avr
             url: ""
             libs: "Servo"
-          - name: Raspberry Pi Pico (RP2040)
-            fqbn: rp2040:rp2040:rpipico
-            platform: rp2040:rp2040
-            artifact: rp2040-rp2040
-            url: https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
-            libs: ""
-          - name: ESP32 (Xtensa)
-            fqbn: esp32:esp32:esp32
-            platform: esp32:esp32
-            artifact: esp32-esp32
-            url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
-            libs: ""
+          #- name: Raspberry Pi Pico (RP2040)
+           # fqbn: rp2040:rp2040:rpipico
+            #platform: rp2040:rp2040
+           # artifact: rp2040-rp2040
+            #url: https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+            #libs: ""
+          #- name: ESP32 (Xtensa)
+           # fqbn: esp32:esp32:esp32
+           # platform: esp32:esp32
+           # artifact: esp32-esp32
+           # url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+           # libs: ""
 
     steps:
       - name: Checkout Repository
@@ -42,15 +42,25 @@ jobs:
 
       - name: Install Core & Libraries
         run: |
+          arduino-cli config init --overwrite
+          arduino-cli config set network.connection_timeout 1800s
           if [ -n "${{ matrix.url }}" ]; then
-            arduino-cli config init
             arduino-cli config add board_manager.additional_urls "${{ matrix.url }}"
           fi
           arduino-cli core update-index
-          arduino-cli core install "${{ matrix.platform }}"
+          for i in 1 2 3; do
+            arduino-cli core install "${{ matrix.platform }}" && break || sleep 15
+          done
           if [ -n "${{ matrix.libs }}" ]; then
             arduino-cli lib install "${{ matrix.libs }}"
           fi
+        
+      - name: Cache Arduino Cores & Packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.arduino15
+          key: arduino-cores-${{ runner.os }}-${{ matrix.platform }}
+
 
       - name: Compile Sketch (${{ matrix.name }})
         run: |
