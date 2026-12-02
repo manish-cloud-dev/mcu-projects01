@@ -76,4 +76,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: firmware-${{ matrix.artifact }}
-          path: build_output/*
+          path: build_output/*.ino.hex
