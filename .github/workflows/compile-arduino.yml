@@ -5,6 +5,7 @@ on:
     branches: [ main11, master11 ]
   pull_request:
     branches: [ main11, master11 ]
+  workflow_dispatch:
 
 jobs:
   build-matrix:
