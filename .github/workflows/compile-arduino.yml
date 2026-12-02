@@ -65,5 +65,5 @@ jobs:
       - name: Upload Compiled Firmware Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ matrix.platform }}
+          name: firmware-${{ matrix.artifact }}
           path: build_output/*
