@@ -10,38 +10,39 @@ namespace BoardConfig {
     static constexpr uint32_t MAX_ADC_VOLTAGE_MV = 5000;
     static constexpr uint16_t ADC_RESOLUTION = 1023;
 
-    // Conflict-Free Pin Map
+    // Conflict-Free Pin Map (Arduino Uno R3 - 19 Signals)
     static constexpr uint8_t PIN_MOTOR_L_ENA = 5;   // Timer0 PWM
     static constexpr uint8_t PIN_MOTOR_L_IN1 = 7;
     static constexpr uint8_t PIN_MOTOR_L_IN2 = 8;
 
     static constexpr uint8_t PIN_MOTOR_R_ENB = 6;   // Timer0 PWM
     static constexpr uint8_t PIN_MOTOR_R_IN3 = 4;
-    static constexpr uint8_t PIN_MOTOR_R_IN4 = A2;
+    static constexpr uint8_t PIN_MOTOR_R_IN4 = 11;  // Digital Out
 
     static constexpr uint8_t PIN_ENC_L_A = 2;       // INT0
-    static constexpr uint8_t PIN_ENC_L_B = A4;
+    static constexpr uint8_t PIN_ENC_L_B = A2;      // Digital In
     static constexpr uint8_t PIN_ENC_R_A = 3;       // INT1
-    static constexpr uint8_t PIN_ENC_R_B = A5;
+    static constexpr uint8_t PIN_ENC_R_B = A3;      // Digital In
 
     static constexpr uint8_t PIN_BT_RX = A0;        // SoftwareSerial RX
     static constexpr uint8_t PIN_BT_TX = A1;        // SoftwareSerial TX
 
-    static constexpr uint8_t PIN_TURRET_SERVO = A3;
-    static constexpr uint8_t PIN_US_TRIG = 12;
-    static constexpr uint8_t PIN_US_ECHO = 13;
+    static constexpr uint8_t PIN_TURRET_SERVO = 12; // Servo Out
+    static constexpr uint8_t PIN_US_TRIG = 13;      // Digital Out (blinks onboard LED on ping)
+    static constexpr uint8_t PIN_US_ECHO = 9;       // Digital In
 
-    static constexpr uint8_t PIN_BAT_ADC = A6;      // Analog-only input on Nano/SMD; valid ADC6
-    static constexpr uint8_t PIN_CURR_ADC = A7;     // Analog-only input on Nano/SMD; valid ADC7
+    static constexpr uint8_t PIN_BAT_ADC = A4;      // Analog In (Battery voltage divider)
+    static constexpr uint8_t PIN_CURR_ADC = A5;     // Analog In (ACS712 current sensor)
 
-    static constexpr uint8_t PIN_POWER_HOLD = 9;
-    static constexpr uint8_t PIN_OVERCURRENT_LED = 10;
+    static constexpr uint8_t PIN_POWER_HOLD = 10;   // Digital Out
+    static constexpr uint8_t PIN_OVERCURRENT_LED = 1; // D1 (TX) - Digital Out (Do not call Serial.begin())
 
     // Compile-time pin collision checks
     static_assert(PIN_MOTOR_L_ENA != PIN_MOTOR_R_ENB, "PWM pin collision");
     static_assert(PIN_ENC_L_A != PIN_ENC_R_A, "Interrupt pin collision");
     static_assert(PIN_POWER_HOLD != PIN_OVERCURRENT_LED, "Control pin collision");
     static_assert(PIN_US_TRIG != PIN_US_ECHO, "Ultrasonic pin collision");
+    static_assert(PIN_BAT_ADC != PIN_CURR_ADC, "ADC pin collision");
 
     struct WiringConfig {
         static constexpr bool HAS_ECHO_DIVIDER = false;     // Native 5V tolerant
